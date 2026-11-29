@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CKD Dashboard</title>
+<style>
+:root{font-family:system-ui,Tahoma,sans-serif;color:#173342;background:#eff5f6;--teal:#087d76;--muted:#526a75;--line:#d6e4e8}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(120deg,#102d3c,#11675f);color:white;padding:42px 0 52px}main,.wrap{width:min(1190px,94%);margin:auto}.top,.section-top,.actions{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.eyebrow{letter-spacing:.14em;font-size:.76rem;font-weight:750;color:#aeeadf}h1{font-size:clamp(1.8rem,4vw,3.4rem);margin:.35em 0 .2em}h2{margin:0;font-size:1.18rem}p{margin:.5em 0}.sub{color:#d2e9e7}main{padding:20px 0 48px}.section-top{margin:0 0 15px}.kpis,.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));margin-bottom:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 4px 16px #14445209;min-width:0}.wide{grid-column:1/-1}.metric{font-size:1.8rem;font-weight:800;display:block;color:#08675f;margin-top:5px}.muted,small{color:var(--muted)}button,select,input{font:inherit}button,select{border:1px solid var(--line);border-radius:9px;padding:8px 13px;background:#fff;color:#173342}button{cursor:pointer;font-weight:650}.primary{background:#08766e;color:white;border-color:#08766e}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #57b5a9;outline-offset:2px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin-top:12px;font-size:.89rem}td,th{padding:8px;text-align:right;border-bottom:1px solid #e6eef0;white-space:nowrap}th{background:#edf6f5;color:#24544f}td:first-child,th:first-child{text-align:left}.plot{display:grid;gap:9px;margin:14px 0}.bar{display:grid;grid-template-columns:minmax(65px,auto) 1fr 58px;gap:9px;align-items:center;font-size:.84rem}.track{height:12px;background:#eaf2f4;border-radius:8px;overflow:hidden}.fill{height:100%;background:#12887e;border-radius:8px}.bar b{text-align:right}dialog{border:1px solid var(--line);border-radius:17px;width:min(470px,94%);padding:22px;color:#173342}dialog::backdrop{background:#102d3ca8}label{display:block;margin:12px 0}input:not([type=hidden]){display:block;width:100%;margin-top:5px;padding:8px;border:1px solid var(--line);border-radius:8px}a{color:#006d64}footer{margin-top:20px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:710px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="top"><div class="eyebrow">CKD DATA DASHBOARD</div><button id="admin">ผู้ดูแลระบบ</button></div><h1>ภาพรวมโรคไตเรื้อรัง</h1><p class="sub">ประชากร การประเมินทางคลินิก กระบวนการดูแล และผลลัพธ์</p></div></header>
+<main>
+<div class="section-top"><div><strong id="source"></strong><div id="status" class="muted" role="status"></div></div><label>ตัวชี้วัดรายเดือน <select id="metric"><option value="1">ผู้รับบริการ</option><option value="5">ภาวะแทรกซ้อน</option><option value="11">กลับมาภายใน 30 วัน (%)</option></select></label></div>
+<div id="kpis" class="kpis"></div>
+<div id="sections" class="grid"></div>
+<footer>ข้อมูลสังเคราะห์สำหรับฝึกวิเคราะห์ · ฐานอัตรากลับมาใน 30 วันนับเฉพาะผู้เข้าเกณฑ์ติดตาม</footer>
+</main>
+<dialog id="panel">
+<div class="top"><h2>ผู้ดูแลระบบ</h2><button id="close" aria-label="ปิด">ปิด</button></div>
+<form id="loginForm"><label>ชื่อผู้ใช้<input name="user" autocomplete="username" required></label><label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">เข้าสู่ระบบ</button></form>
+<form id="uploadForm" hidden><label>ไฟล์ Excel ต้นฉบับ<input type="file" name="workbook" accept=".xlsx" required></label><input type="hidden" name="token"><div class="actions"><button class="primary">นำเข้าและบันทึก Google Sheets</button><button type="button" id="logout">ออกจากระบบ</button></div></form>
+<p id="adminStatus" role="status"></p><a id="sheetLink" target="_blank" rel="noopener" hidden>เปิด Google Sheet</a>
+</dialog>
+<script type="application/json" id="demo">{"total":1534,"ageMean":58.053455019556715,"ageMedian":59,"ageMin":18,"ageMax":95,"sex":[["ชาย",759],["หญิง",775]],"ageBands":[["20–39",364,0.23728813559322035],["60–79",411,0.26792698826597133],["80+",341,0.22229465449804434],["40–59",381,0.24837027379400262],["<20",37,0.024119947848761408]],"area":[["นอกเขต",774],["ในเขต",760]],"insurance":[["บัตรทอง",1095],["ประกันสังคม",185],["ข้าราชการ",181],["อื่น ๆ",73]],"severity":[["น้อย",843,0.5495436766623207,67.84353499406868,2.515907473309605],["ปานกลาง",518,0.3376792698826597,45.8853281853282,4.249401544401542],["มาก",173,0.11277705345501955,23.16936416184973,6.191098265895956]],"careGroups":[["ครบ",1280,62,0.0484375,2.44140625],["ไม่ครบ",254,48,0.1889763779527559,3.3622047244094486]],"resultGroups":[["จำหน่าย/สิ้นสุดบริการ",1451,0.9458930899608866,2.4844934527911784],["ส่งต่อ",78,0.05084745762711865,4.487179487179487],["เสียชีวิต",5,0.003259452411994785,4.8]],"complicationTotal":110,"avgLos":2.59387222946545,"eligible":1451,"readmitYes":135,"readmitRate":0.09303928325292901,"monthly":[["2025-01",123,55.113821138211385,13,101,9,2.4959349593495936,2,0,121,8,0.06611570247933884],["2025-02",116,55.44827586206897,12,99,14,2.4051724137931036,6,0,110,11,0.1],["2025-03",128,59.359375,14,103,11,2.453125,2,1,125,12,0.096],["2025-04",120,59.25833333333333,17,100,4,2.8833333333333333,11,0,109,12,0.11009174311926606],["2025-05",145,57.11724137931034,25,121,9,2.8620689655172415,9,1,135,22,0.16296296296296298],["2025-06",124,58.37903225806452,9,109,4,2.403225806451613,5,0,119,9,0.07563025210084033],["2025-07",145,60.03448275862069,14,116,8,2.4689655172413794,7,1,137,15,0.10948905109489052],["2025-08",117,57.64957264957265,14,95,11,2.786324786324786,4,0,113,7,0.061946902654867256],["2025-09",130,56.8,15,112,11,2.723076923076923,5,0,125,13,0.104],["2025-10",132,57.99242424242424,18,111,9,2.606060606060606,10,1,121,5,0.04132231404958678],["2025-11",118,57.41525423728814,11,103,11,2.6779661016949152,4,1,113,10,0.08849557522123894],["2025-12",136,61.38970588235294,11,110,9,2.3676470588235294,13,0,123,11,0.08943089430894309]]}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const online=!!window.google?.script?.run;
+const num=new Intl.NumberFormat('th-TH',{maximumFractionDigits:1});
+const n=v=>v==null?'–':num.format(v);
+const p=v=>v==null?'–':n(v*100)+'%';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const card=(title,content,wide=false)=>'<section class="card'+(wide?' wide':'')+'"><h2>'+esc(title)+'</h2>'+content+'</section>';
+let state={summary:JSON.parse($('demo').textContent),name:'ชุดข้อมูลตัวอย่าง ปี 2025'};
+function render(){
+  const s=state.summary;
+  $('source').textContent=state.name;
+  const updated=state.updated?new Date(state.updated).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}):'';
+  $('status').textContent=updated?'นำเข้าล่าสุด '+updated:online?'แสดงชุดตัวอย่างก่อนการนำเข้าครั้งแรก':'โหมดออฟไลน์ · เปิด URL ของ Apps Script เพื่อนำเข้า';
+  $('kpis').innerHTML=[['ผู้รับบริการ (ราย)',n(s.total)],['อายุเฉลี่ย (ปี)',n(s.ageMean)],['ภาวะแทรกซ้อน (ราย)',n(s.complicationTotal)],['ระยะเวลาเฉลี่ย (วัน)',n(s.avgLos)],['กลับมาใน 30 วัน',p(s.readmitRate)]].map(([k,v])=>'<div class="card"><small>'+k+'</small><strong class="metric">'+v+'</strong></div>').join('');
+  const index=Number($('metric').value);
+  const max=Math.max(1,...s.monthly.map(r=>index===11?(r[index]??0)*100:r[index]));
+  const bars=s.monthly.map(r=>{const v=r[index];return '<div class="bar"><span>'+esc(r[0])+'</span><div class="track" aria-hidden="true"><div class="fill" style="width:'+(100*(v??0)*(index===11?100:1)/max)+'%"></div></div><b>'+(index===11?p(v):n(v))+'</b></div>'}).join('');
+  $('sections').innerHTML=
+    card('ภาพรวมรายเดือน','<div class="plot">'+bars+'</div><small>เดือนอ้างอิงจากวันที่รับบริการ</small>',true)+
+    card('ลักษณะประชากร','<p class="muted">อายุมัธยฐาน '+n(s.ageMedian)+' ปี · ช่วง '+n(s.ageMin)+'–'+n(s.ageMax)+' ปี</p>'+table(['กลุ่ม','จำนวน','ร้อยละ'],[...s.sex,...[...s.ageBands].sort((a,b)=>parseInt(a[0].replace('<',''))-parseInt(b[0].replace('<','')))].map(([k,v])=>[k,n(v),p(v/s.total)])))+
+    card('การประเมินทางคลินิก',table(['ระดับจำลอง','จำนวน','eGFR เฉลี่ย','Creatinine เฉลี่ย (mg/dL)'],s.severity.map(r=>[r[0],n(r[1]),n(r[3]),n(r[4])])))+
+    card('กระบวนการดูแลและภาวะแทรกซ้อน',table(['การดูแล','ทั้งหมด','พบภาวะแทรกซ้อน','อัตราในกลุ่ม'],s.careGroups.map(r=>[r[0],n(r[1]),n(r[2]),p(r[3])])))+
+    card('ระยะเวลารับบริการและผลลัพธ์',table(['ผลลัพธ์','จำนวน','ร้อยละ','วันเฉลี่ย'],s.resultGroups.map(r=>[r[0],n(r[1]),p(r[2]),n(r[3])]))+'<p class="muted">กลับมาใน 30 วัน '+n(s.readmitYes)+' จากผู้เข้าเกณฑ์ '+n(s.eligible)+' ราย</p>')+
+    card('ตารางตัวชี้วัดรายเดือน',table(['เดือน','ผู้รับบริการ','รุนแรงมาก','ดูแลครบ','ภาวะแทรกซ้อน','วันเฉลี่ย','ส่งต่อ','เสียชีวิต','เข้าเกณฑ์','กลับมา','อัตรากลับมา'],s.monthly.map(r=>[r[0],n(r[1]),n(r[3]),n(r[4]),n(r[5]),n(r[6]),n(r[7]),n(r[8]),n(r[9]),n(r[10]),p(r[11])])),true);
+}
+const rpc=(method,arg,second)=>new Promise((ok,fail)=>{
+  const runner=google.script.run.withSuccessHandler(ok).withFailureHandler(fail);
+  if(method==='login') runner.login(arg,second);
+  else if(method==='importWorkbook') runner.importWorkbook(arg);
+  else if(method==='logout') runner.logout(arg);
+  else runner.dashboardData();
+});
+let token='';
+function setSession(value){
+  token=value;
+  $('uploadForm').elements.token.value=value;
+  $('loginForm').hidden=!!value;
+  $('uploadForm').hidden=!value;
+  if(!value) $('sheetLink').hidden=true;
+}
+$('admin').onclick=()=>{
+  $('loginForm').hidden=!online||!!token;
+  $('adminStatus').textContent=online?'':'เปิดลิงก์ Web App ที่ Deploy จาก Apps Script เพื่อเข้าสู่ระบบและนำเข้าไฟล์';
+  $('panel').showModal();
+};
+$('close').onclick=()=>$('panel').close();
+$('metric').onchange=render;
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.currentTarget,b=f.querySelector('button');
+  b.disabled=true;
+  try{setSession(await rpc('login',f.elements.user.value,f.elements.password.value));$('adminStatus').textContent='เข้าสู่ระบบแล้ว';}
+  catch(error){$('adminStatus').textContent=error.message||String(error);}
+  finally{f.elements.password.value='';b.disabled=false;}
+};
+$('uploadForm').onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.currentTarget,b=f.querySelector('button');
+  const file=f.elements.workbook.files[0];
+  if(!file||file.name.startsWith('~$')||!file.name.toLowerCase().endsWith('.xlsx')||file.size>5*1024*1024){
+    $('adminStatus').textContent='เลือกไฟล์ .xlsx ต้นฉบับ ขนาดไม่เกิน 5 MB';return;
+  }
+  b.disabled=true;$('logout').disabled=true;
+  $('adminStatus').textContent='กำลังตรวจไฟล์และบันทึก Google Sheets…';
+  try{
+    state=await rpc('importWorkbook',f);render();
+    $('sheetLink').href=state.url;$('sheetLink').hidden=false;
+    $('adminStatus').textContent='นำเข้าสำเร็จ '+n(state.summary.total)+' ราย';
+    f.elements.workbook.value='';
+  }catch(error){
+    $('adminStatus').textContent=error.message||String(error);
+    if($('adminStatus').textContent.includes('เข้าสู่ระบบผู้ดูแลอีกครั้ง'))setSession('');
+  }finally{b.disabled=false;$('logout').disabled=false;}
+};
+$('logout').onclick=async()=>{
+  const previous=token;setSession('');
+  try{await rpc('logout',previous);$('adminStatus').textContent='ออกจากระบบแล้ว';}
+  catch{$('adminStatus').textContent='ปิดเซสชันในหน้านี้แล้ว';}
+};
+render();
+if(online)rpc('dashboardData').then(result=>{if(result){state=result;render();}}).catch(()=>$('status').textContent='อ่านข้อมูล Google Sheets ไม่สำเร็จ กำลังแสดงชุดตัวอย่าง');
+</script>
+</body>
+</html>
